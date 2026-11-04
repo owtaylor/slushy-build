@@ -8,10 +8,12 @@ class UvError(Exception):
 
 
 def uv_export() -> str:
+    env = {k: v for k, v in os.environ.items() if k != "FORCE_COLOR"}
+
     result = subprocess.run(
         ["uv", "export", "--no-emit-project", "--all-extras", "--no-dev"],
         capture_output=True,
-        text=True,
+        text=True, env=env,
     )
     if result.returncode != 0:
         raise UvError(f"uv export failed:\n{result.stderr}")
@@ -36,7 +38,7 @@ def uv_pip_compile(
     cmd.extend(["-o", str(output_file), str(input_file)])
 
     # Isolate from any parent uv/virtualenv environment
-    env = {k: v for k, v in os.environ.items() if k not in ("VIRTUAL_ENV", "UV_PROJECT_ENVIRONMENT")}
+    env = {k: v for k, v in os.environ.items() if k not in ("FORCE_COLOR", "VIRTUAL_ENV", "UV_PROJECT_ENVIRONMENT")}
 
     result = subprocess.run(cmd, capture_output=True, text=True, env=env)
     if result.returncode != 0:
