@@ -45,7 +45,9 @@ def update(
         typer.echo("Error: --uv-lock and -r are mutually exclusive", err=True)
         raise typer.Exit(code=1)
 
-    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    # force=True: pip-tools (imported via pybuild-deps) already calls
+    # logging.basicConfig() at import time, which would make this a no-op.
+    logging.basicConfig(level=logging.INFO, format="%(message)s", force=True)
 
     try:
         run_update(
